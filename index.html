@@ -203,7 +203,12 @@
   .world-map-img {
     width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none;
   }
-  .map-top-bar { position: absolute; top: 122px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 6; }
+  .map-top-bar { position: absolute; top: 122px; left: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 6; pointer-events: none; }
+  .map-top-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
+  .map-top-row > *, .map-hint-row > * { pointer-events: auto; }
+  .map-hint-row { display: flex; justify-content: flex-end; width: 100%; }
+  .map-logout-btn { background: rgba(255,255,255,0.95); color: #0284c7; border: 1.5px solid #bae6fd; font-size: 13.5px; font-weight: 800; padding: 7px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); white-space: nowrap; }
+  .map-logout-btn:active { transform: scale(0.97); }
   .map-hint { background: rgba(255,255,255,0.94); color: #1f2937; font-size: 14.7px; font-weight: 800; padding: 6px 11px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
   .map-pin {
     position: absolute; transform: translate(-50%, -50%);
@@ -598,7 +603,7 @@
     border-color: #dc2626; color: #7f1d1d;
   }
 
-  /* === Title Screen & Settings (v16.7) === */
+  /* === Title Screen & Settings (v16.9) === */
   .title-screen {
     position: fixed;
     inset: 0;
@@ -799,7 +804,7 @@
   .be-speak-btn:active { transform: translateY(1px); }
 
 
-  /* === Player Select & Reset Popup (v16.7) === */
+  /* === Player Select & Reset Popup (v16.9) === */
   .title-player-btn {
     position: absolute;
     top: max(14px, calc(env(safe-area-inset-top, 8px) + 8px));
@@ -1005,7 +1010,7 @@
   }
 
 
-  /* === Map Switcher Bar & Word Study Flashcard (v16.7) === */
+  /* === Map Switcher Bar & Word Study Flashcard (v16.9) === */
   .map-switcher-bar {
     position: absolute;
     bottom: max(18px, calc(env(safe-area-inset-bottom, 10px) + 12px));
@@ -1245,7 +1250,7 @@
   }
 
 
-  /* === Cloud Save & Auth UI (v16.7) === */
+  /* === Cloud Save & Auth UI (v16.9) === */
   .title-cloud-btn {
     position: absolute;
     top: max(56px, calc(env(safe-area-inset-top, 8px) + 50px));
@@ -1339,9 +1344,31 @@
   filter: drop-shadow(0 3px 5px rgba(153, 27, 27, 0.32));
 }
 
+
+  .map-bottom-hint {
+    position: absolute;
+    bottom: max(76px, calc(env(safe-area-inset-bottom, 10px) + 70px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 29;
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow:
+      0 2px 4px rgba(0,0,0,0.85),
+      0 0 8px rgba(0,0,0,0.6),
+      -1px -1px 0 rgba(0,0,0,0.55),
+       1px -1px 0 rgba(0,0,0,0.55),
+      -1px  1px 0 rgba(0,0,0,0.55),
+       1px  1px 0 rgba(0,0,0,0.55);
+  }
+
 </style>
 
-<!-- Firebase SDK (v16.7 Cloud Save & Auth) -->
+<!-- Firebase SDK (v16.9 Cloud Save & Auth) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1775,11 +1802,14 @@
         </div>
       </div>
       <div class="map-top-bar">
-        <button class="back-btn" id="backFromMapBtn">← ホームへ</button>
-        <span class="map-hint">👆 エリアや牧場をタップ！</span>
+        <div class="map-top-row">
+          <button class="back-btn" id="backFromMapBtn">← ホームへ</button>
+          <button type="button" class="map-logout-btn" id="mapCloudLogoutBtn">💾 保存してログアウト</button>
+        </div>
       </div>
       <button class="map-side-arrow right" id="mapSideNextBtn" aria-label="つぎのマップへ">▶</button>
       <button class="map-side-arrow left" id="mapSidePrevBtn" aria-label="まえのマップへ" style="display:none;">◀</button>
+      <div class="map-bottom-hint">👆 行きたい場所をタップ！</div>
       <div class="map-switcher-bar" id="mapSwitcherBar">
         <button type="button" class="map-nav-arrow" id="mapPrevBtn">◀</button>
         <div>
@@ -4249,7 +4279,7 @@ document.getElementById('resetExecuteBtn').onclick = async () => {
 
 renderHome();
 
-// === Firebase Cloud Save & Auth (v16.7) ===
+// === Firebase Cloud Save & Auth (v16.9) ===
 const FIREBASE_CONFIG = {"apiKey": "AIzaSyAhKjhmSsuUAIuFO_OogquMvd9is7MGftw", "authDomain": "el-eigo-adventure.firebaseapp.com", "projectId": "el-eigo-adventure", "storageBucket": "el-eigo-adventure.firebasestorage.app", "messagingSenderId": "319266332257", "appId": "1:319266332257:web:83e96c9ce2df6e3bbc5420"};
 let fbAuth = null;
 let fbDb = null;
@@ -4279,6 +4309,10 @@ function refreshCloudUI(syncLabel) {
     } else {
       lgBox.style.display = 'none';
     }
+  }
+  const mapLogoutBtn = document.getElementById('mapCloudLogoutBtn');
+  if (mapLogoutBtn) {
+    mapLogoutBtn.textContent = currentCloudUser ? '💾 保存してログアウト' : '☁️ クラウドログイン';
   }
   const titleBtn = document.getElementById('titleCloudBtn');
   const settingsSub = document.getElementById('settingsCloudSub');
@@ -4326,7 +4360,7 @@ function gatherAllLocalSlotsPayload() {
     slots,
     playerNames: playerNames.slice(),
     activePlayerIdx,
-    version: 'v16.7',
+    version: 'v16.9',
     updatedAtMs: localMs
   };
 }
@@ -4488,9 +4522,10 @@ function scheduleCloudSync() {
 }
 
 function flushCloudSync() {
-  if (!fbDb || !currentCloudUser || !cloudDirty) return;
+  if (!fbDb || !currentCloudUser || !cloudDirty) return Promise.resolve();
   if (cloudSyncTimer) { clearTimeout(cloudSyncTimer); cloudSyncTimer = null; }
-  if (!cloudSyncInFlight) uploadLocalToCloud();
+  if (!cloudSyncInFlight) return uploadLocalToCloud();
+  return Promise.resolve();
 }
 
 function normalizeLoginIdentifier(raw) {
@@ -4741,6 +4776,41 @@ document.getElementById('legacyDoneNextBtn').onclick = async () => {
     setCloudStatusMsg('つぎの人の ID・パスワードを とうろくしてね！', false);
   }
 };
+
+const mapCloudLogoutBtn = document.getElementById('mapCloudLogoutBtn');
+if (mapCloudLogoutBtn) {
+  mapCloudLogoutBtn.onclick = async () => {
+    if (!currentCloudUser || !fbAuth) {
+      openCloudModal();
+      return;
+    }
+    mapCloudLogoutBtn.disabled = true;
+    const prevLabel = mapCloudLogoutBtn.textContent;
+    mapCloudLogoutBtn.textContent = '💾 ほぞん中...';
+    try {
+      saveState();
+      await flushCloudSync();
+      try {
+        localStorage.removeItem(CLOUD_UID_KEY);
+        localStorage.removeItem(slotSaveKey(0));
+      } catch(e) {}
+      await fbAuth.signOut();
+      state = defaultState();
+      prep1Done = false;
+      prep2Done = false;
+      if (typeof syncPrepFlags === 'function') syncPrepFlags();
+      renderHome();
+      openCloudModal();
+      setCloudStatusMsg('ほぞんして ログアウトしました！つぎの人の ログインができます', false);
+    } catch(e) {
+      openCloudModal();
+      setCloudStatusMsg('ログアウトに失敗しました: ' + (e.message || e), true);
+    } finally {
+      mapCloudLogoutBtn.disabled = false;
+      mapCloudLogoutBtn.textContent = currentCloudUser ? '💾 保存してログアウト' : '☁️ クラウドログイン';
+    }
+  };
+}
 
 document.getElementById('cloudSignOutBtn').onclick = async () => {
   if (!fbAuth) return;
