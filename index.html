@@ -62,9 +62,23 @@
   }
 
   .hud {
-    background: #fff; border-radius: 20px; padding: 14px 16px;
+    background: #fff; border-radius: 20px; padding: 10px 16px;
     box-shadow: 0 4px 14px rgba(44,42,41,0.08); margin-bottom: 12px;
     display: flex; align-items: center; gap: 14px;
+  }
+  .hud-left-col {
+    display: flex; flex-direction: column; align-items: center;
+    flex-shrink: 0; width: 68px; gap: 4px;
+  }
+  .hud-user-id {
+    font-size: 11px; font-weight: 800; color: #0284c7;
+    background: #eff6ff; border: 1px solid #bae6fd;
+    border-radius: 999px; padding: 1px 7px;
+    max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    line-height: 1.35; text-align: center; cursor: pointer;
+  }
+  .hud-user-id.guest {
+    color: #64748b; background: #f1f5f9; border-color: #cbd5e1;
   }
   .hud-avatar-wrap {
     position: relative; flex-shrink: 0; width: 66px; height: 66px;
@@ -603,7 +617,7 @@
     border-color: #dc2626; color: #7f1d1d;
   }
 
-  /* === Title Screen & Settings (v16.9) === */
+  /* === Title Screen & Settings (v16.10) === */
   .title-screen {
     position: fixed;
     inset: 0;
@@ -804,7 +818,7 @@
   .be-speak-btn:active { transform: translateY(1px); }
 
 
-  /* === Player Select & Reset Popup (v16.9) === */
+  /* === Player Select & Reset Popup (v16.10) === */
   .title-player-btn {
     position: absolute;
     top: max(14px, calc(env(safe-area-inset-top, 8px) + 8px));
@@ -1010,7 +1024,7 @@
   }
 
 
-  /* === Map Switcher Bar & Word Study Flashcard (v16.9) === */
+  /* === Map Switcher Bar & Word Study Flashcard (v16.10) === */
   .map-switcher-bar {
     position: absolute;
     bottom: max(18px, calc(env(safe-area-inset-bottom, 10px) + 12px));
@@ -1250,7 +1264,7 @@
   }
 
 
-  /* === Cloud Save & Auth UI (v16.9) === */
+  /* === Cloud Save & Auth UI (v16.10) === */
   .title-cloud-btn {
     position: absolute;
     top: max(56px, calc(env(safe-area-inset-top, 8px) + 50px));
@@ -1368,7 +1382,7 @@
 
 </style>
 
-<!-- Firebase SDK (v16.9 Cloud Save & Auth) -->
+<!-- Firebase SDK (v16.10 Cloud Save & Auth) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1535,6 +1549,7 @@
 
 <div class="app">
   <div class="hud">
+    <div class="hud-left-col">
     <div class="hud-avatar-wrap">
       <div class="hud-avatar"><img id="hudHeroImg" alt="エル"></div>
       <div class="hud-star-lv" aria-label="レベル">
@@ -1544,6 +1559,8 @@
         </svg>
         <span id="lvBadge">Lv.1</span>
       </div>
+    </div>
+    <div class="hud-user-id guest" id="hudUserId" title="ログインID">ゲスト</div>
     </div>
     <div class="hud-info">
       <div class="hud-top">
@@ -4279,7 +4296,7 @@ document.getElementById('resetExecuteBtn').onclick = async () => {
 
 renderHome();
 
-// === Firebase Cloud Save & Auth (v16.9) ===
+// === Firebase Cloud Save & Auth (v16.10) ===
 const FIREBASE_CONFIG = {"apiKey": "AIzaSyAhKjhmSsuUAIuFO_OogquMvd9is7MGftw", "authDomain": "el-eigo-adventure.firebaseapp.com", "projectId": "el-eigo-adventure", "storageBucket": "el-eigo-adventure.firebasestorage.app", "messagingSenderId": "319266332257", "appId": "1:319266332257:web:83e96c9ce2df6e3bbc5420"};
 let fbAuth = null;
 let fbDb = null;
@@ -4313,6 +4330,23 @@ function refreshCloudUI(syncLabel) {
   const mapLogoutBtn = document.getElementById('mapCloudLogoutBtn');
   if (mapLogoutBtn) {
     mapLogoutBtn.textContent = currentCloudUser ? '💾 保存してログアウト' : '☁️ クラウドログイン';
+  }
+  const hudUserIdEl = document.getElementById('hudUserId');
+  if (hudUserIdEl) {
+    if (currentCloudUser) {
+      const m = currentCloudUser.email || '';
+      const shortId = m.endsWith('@el-eigo.local')
+        ? m.slice(0, -'@el-eigo.local'.length)
+        : (currentCloudUser.displayName || (m ? m.split('@')[0] : 'ログイン中'));
+      hudUserIdEl.textContent = shortId;
+      hudUserIdEl.classList.remove('guest');
+      hudUserIdEl.title = 'ID: ' + shortId;
+    } else {
+      hudUserIdEl.textContent = 'ゲスト';
+      hudUserIdEl.classList.add('guest');
+      hudUserIdEl.title = 'ゲスト（未ログイン）';
+    }
+    hudUserIdEl.onclick = () => { if (typeof openCloudModal === 'function') openCloudModal(); };
   }
   const titleBtn = document.getElementById('titleCloudBtn');
   const settingsSub = document.getElementById('settingsCloudSub');
@@ -4360,7 +4394,7 @@ function gatherAllLocalSlotsPayload() {
     slots,
     playerNames: playerNames.slice(),
     activePlayerIdx,
-    version: 'v16.9',
+    version: 'v16.10',
     updatedAtMs: localMs
   };
 }
