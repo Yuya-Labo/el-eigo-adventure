@@ -3695,7 +3695,7 @@ let hintOn = false;
 
 
 function setQuizZonesVisible(vis) {
-  document.querySelectorAll('#battleView .meta-row, #battleView .freq-tag, #battleView .zone-problem, #battleView .zone-answer, #battleView .feedback, #battleView .actions').forEach(el => {
+  document.querySelectorAll('#battleView .meta-row, #battleView .freq-tag, #battleView .zone-problem, #battleView .zone-answer, #battleView .zone-pool, #battleView .feedback, #battleView .actions').forEach(el => {
     el.style.display = vis ? '' : 'none';
   });
 }
@@ -4402,7 +4402,7 @@ function gatherAllLocalSlotsPayload() {
     slots,
     playerNames: playerNames.slice(),
     activePlayerIdx,
-    version: 'v16.12',
+    version: 'v16.13',
     updatedAtMs: localMs
   };
 }
